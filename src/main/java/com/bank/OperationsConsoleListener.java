@@ -1,0 +1,52 @@
+package com.bank;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+
+@Component
+public class OperationsConsoleListener {
+    private final UserService userService;
+    BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+    String answer;
+
+    @Autowired
+    public OperationsConsoleListener(UserService userService) throws IOException {
+        this.userService = userService;
+    }
+
+    public void start() throws IOException {
+        while (true) {
+            System.out.println("""
+                    Please enter one of operation type:\s
+                    -ACCOUNT_CREATE\s
+                    -SHOW_ALL_USERS\s
+                    -ACCOUNT_CLOSE\s
+                    -ACCOUNT_WITHDRAW\s
+                    -ACCOUNT_DEPOSIT\s
+                    -ACCOUNT_TRANSFER\s
+                    -USER_CREATE\s
+                    """);
+            String answer = reader.readLine();
+            if (answer.equals("exit")) {
+                break;
+            }
+            else if (answer.equalsIgnoreCase("-USER_CREATE")) {
+                System.out.println("Enter login for new user:");
+                answer = reader.readLine();
+                userService.createUser(answer);
+            } else if (answer.equalsIgnoreCase("-SHOW_ALL_USERS")) {
+                userService.getAllUsers();
+            } else {
+                System.out.println(userService.findUserById(Integer.parseInt(answer)));
+            }
+        }
+    }
+
+    public UserService getUserService() {
+        return userService;
+    }
+}
