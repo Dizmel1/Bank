@@ -26,6 +26,16 @@ public class UserService {
         userMap.put(id, user);
     }
 
+    public void newAccount(int id) {
+        for (Map.Entry<Integer, User> entry : userMap.entrySet()) {
+            int userId = entry.getKey();
+            if (userId == id) {
+                User user = entry.getValue();
+                user.accountList().add(accountService.createAccount(id));
+            }
+        }
+    }
+
     public User findUserById(int id) {
         return userMap.get(id);
     }

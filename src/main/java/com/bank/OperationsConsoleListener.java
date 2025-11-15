@@ -40,8 +40,11 @@ public class OperationsConsoleListener {
                 userService.createUser(answer);
             } else if (answer.equalsIgnoreCase("-SHOW_ALL_USERS")) {
                 userService.getAllUsers();
-            } else {
-                System.out.println(userService.findUserById(Integer.parseInt(answer)));
+            }
+            else if (answer.equalsIgnoreCase("-ACCOUNT_CREATE")) {
+                System.out.println("Enter the user id for witch to create an account:");
+                answer = reader.readLine();
+                userService.newAccount(Integer.parseInt(answer));
             }
         }
     }

@@ -7,12 +7,18 @@ import org.springframework.stereotype.Service;
 public class AccountService {
     @Value("${account.default-amount}")
     private int startMoneyAmount;
-    private int nextAccountId = 1;
+    private int nextAccountId = 0;
 
 
     public Account createFirstAccount(int userId) {
-        int id = nextAccountId;
-        return new Account(id, userId, startMoneyAmount);
+        nextAccountId++;
+        return new Account(nextAccountId, userId, startMoneyAmount);
+    }
+
+    public Account createAccount(int userId) {
+        nextAccountId++;
+        int moneyAmount = 0;
+        return new Account(nextAccountId, userId, moneyAmount);
     }
 
     public int getNextAccountId() {
