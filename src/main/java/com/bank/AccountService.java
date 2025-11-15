@@ -5,14 +5,14 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class AccountService {
-    private int startMoneyAmount = 500;
+    @Value("${account.default-amount}")
+    private int startMoneyAmount;
     private int nextAccountId = 1;
 
 
-    public Account createAccount() {
+    public Account createFirstAccount(int userId) {
         int id = nextAccountId;
-        nextAccountId++;
-        return new Account(id, nextAccountId, startMoneyAmount);
+        return new Account(id, userId, startMoneyAmount);
     }
 
     public int getNextAccountId() {

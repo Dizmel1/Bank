@@ -1,31 +1,27 @@
 package com.bank;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @Service
 public class UserService {
     private final AccountService accountService;
-    private final Map<Integer, User> userMap;
+    private final Map<Integer, User> userMap = new HashMap<>();
     private int nextUserId = 1;
 
-    public UserService(
-            AccountService accountService,
-            Map<Integer, User> userMap
-    ) {
+    public UserService(AccountService accountService) {
         this.accountService = accountService;
-        this.userMap = userMap;
     }
 
     public void createUser(String login) {
         List<Account> accountList = new ArrayList<>();
         int id = nextUserId;
         nextUserId++;
-        accountList.add(accountService.createAccount());
+        accountList.add(accountService.createFirstAccount(id));
         User user = new User(id, login, accountList);
         userMap.put(id, user);
     }
