@@ -38,13 +38,25 @@ public class OperationsConsoleListener {
                 System.out.println("Enter login for new user:");
                 answer = reader.readLine();
                 userService.createUser(answer);
-            } else if (answer.equalsIgnoreCase("-SHOW_ALL_USERS")) {
+            }
+            else if (answer.equalsIgnoreCase("-SHOW_ALL_USERS")) {
                 userService.getAllUsers();
             }
             else if (answer.equalsIgnoreCase("-ACCOUNT_CREATE")) {
                 System.out.println("Enter the user id for witch to create an account:");
                 answer = reader.readLine();
                 userService.newAccount(Integer.parseInt(answer));
+            }
+            else if (answer.equalsIgnoreCase("-ACCOUNT_DEPOSIT")) {
+                System.out.println("Enter account ID:");
+                int id = Integer.parseInt(reader.readLine());
+                System.out.println("Enter amount to deposit:");
+                int deposit = Integer.parseInt(reader.readLine());
+                userService.deposit(id, deposit);
+
+            }
+            else if (answer.equalsIgnoreCase("exception")) {
+                userService.exception();
             }
         }
     }

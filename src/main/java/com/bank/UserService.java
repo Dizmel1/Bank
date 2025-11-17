@@ -45,6 +45,23 @@ public class UserService {
             System.out.println(entry.getKey() + " " + entry.getValue());
         }
     }
+    public void deposit(int id, int deposit) {
+        int index;
+        for (Map.Entry<Integer, User> entry : userMap.entrySet()) {
+            User user = entry.getValue();
+            for (int i = 0; i < user.accountList().size(); i++) {
+                if (user.accountList().get(i).id() == id) {
+                    index = i;
+                    user.accountList().set(index, accountService.depositAccount(id, deposit));
+                }
+            }
+        }
+    }
+    public void exception() {
+        for (Map.Entry<Integer, User> entry : userMap.entrySet()) {
+            accountService.exception();
+        }
+    }
 
     public int getNextUserId() {
         return nextUserId;
@@ -57,6 +74,4 @@ public class UserService {
     public AccountService getAccountService() {
         return accountService;
     }
-
-
 }

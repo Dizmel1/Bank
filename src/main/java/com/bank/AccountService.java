@@ -3,22 +3,47 @@ package com.bank;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
 public class AccountService {
     @Value("${account.default-amount}")
     private int startMoneyAmount;
     private int nextAccountId = 0;
+    private final List<Account> accounts = new ArrayList<>();
 
 
     public Account createFirstAccount(int userId) {
         nextAccountId++;
+        accounts.add(new Account(nextAccountId, userId, startMoneyAmount));
         return new Account(nextAccountId, userId, startMoneyAmount);
     }
 
     public Account createAccount(int userId) {
         nextAccountId++;
         int moneyAmount = 0;
+        accounts.add(new Account(nextAccountId, userId, moneyAmount));
         return new Account(nextAccountId, userId, moneyAmount);
+    }
+
+    public Account depositAccount(int id, int deposit) {
+        Account newAccount = null;
+        for (Account account : accounts) {
+            if (account.id() == id) {
+                newAccount = new Account(account.id(), account.userId(), account.moneyAmount() + deposit);
+                accounts.set(accounts.indexOf(account), newAccount);
+            }
+        }
+
+        return newAccount;
+    }
+
+    public void exception(){
+        for (Account account : accounts) {
+            System.out.println(account);
+            System.out.println(accounts.size());
+        }
     }
 
     public int getNextAccountId() {
