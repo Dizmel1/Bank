@@ -35,16 +35,59 @@ public class AccountService {
                 accounts.set(accounts.indexOf(account), newAccount);
             }
         }
-
         return newAccount;
     }
 
-    public void exception(){
+    public Account withdrawAccount(int id, int withdraw) {
+        Account newAccount = null;
+        for (Account account : accounts) {
+            if (account.id() == id) {
+                newAccount = new Account(account.id(), account.userId(), account.moneyAmount() - withdraw);
+                accounts.set(accounts.indexOf(account), newAccount);
+            }
+        }
+        return newAccount;
+    }
+
+    public int closeAccount(int id) {
+        int remainder = 0;
+        for (Account account : accounts) {
+            if (account.id() == id) {
+                remainder = account.moneyAmount();
+            }
+        }
+        return remainder;
+    }
+
+    public Account transferTo(int id, int amount) {
+        Account newAccount = null;
+        for (Account account : accounts) {
+            if (account.id() == id) {
+                newAccount = new Account(account.id(), account.userId(), account.moneyAmount() - amount);
+                accounts.set(accounts.indexOf(account), newAccount);
+            }
+        }
+        return newAccount;
+    }
+    public Account transferFrom(int targetId, int amount) {
+        Account newAccount = null;
+        for (Account account : accounts) {
+            if (account.id() == targetId) {
+                newAccount = new Account(account.id(), account.userId(), account.moneyAmount() + amount);
+                accounts.set(accounts.indexOf(account), newAccount);
+            }
+        }
+        return newAccount;
+    }
+
+    public void example(){
         for (Account account : accounts) {
             System.out.println(account);
             System.out.println(accounts.size());
         }
     }
+
+
 
     public int getNextAccountId() {
         return nextAccountId;

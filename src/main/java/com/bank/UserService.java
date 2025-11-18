@@ -1,5 +1,6 @@
 package com.bank;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -12,6 +13,8 @@ public class UserService {
     private final AccountService accountService;
     private final Map<Integer, User> userMap = new HashMap<>();
     private int nextUserId = 1;
+    @Value("${account.transfer-commission}")
+    private int commission;
 
     public UserService(AccountService accountService) {
         this.accountService = accountService;
@@ -57,11 +60,70 @@ public class UserService {
             }
         }
     }
-    public void exception() {
+
+    public void withdraw(int id, int withdraw) {
+        int index;
         for (Map.Entry<Integer, User> entry : userMap.entrySet()) {
-            accountService.exception();
+            User user = entry.getValue();
+            for (int i = 0; i < user.accountList().size(); i++) {
+                if (user.accountList().get(i).id() == id) {
+                    index = i;
+                    user.accountList().set(index, accountService.withdrawAccount(id, withdraw));
+                }
+            }
         }
     }
+
+    public void accountClose(int id) {
+        int index;
+        for (Map.Entry<Integer, User> entry : userMap.entrySet()) {
+            User user = entry.getValue();
+            for (int i = 0; i < user.accountList().size(); i++) {
+                if (user.accountList().get(i).id() == id) {
+                    if (user.accountList().get(i).userId() == user.id()) {
+                        Account account = user.accountList().getFirst();
+                        user.accountList().set(0, new Account(account.id(), account.userId(), account.moneyAmount() + accountService.closeAccount(id)));
+                        index = i;
+                        user.accountList().remove(index);
+                    }
+                }
+            }
+        }
+    }
+
+    public void accountTransfer(int id, int targetId, int amount) {
+        int index;
+        List<Account> accountList = new ArrayList<>();
+        for (Map.Entry<Integer, User> entry : userMap.entrySet()) {
+            User user = entry.getValue();
+            for (int i = 0; i < user.accountList().size(); i++) {
+                if (user.accountList().get(i).id() == id) {
+                    index = i;
+                    user.accountList().set(index, accountService.transferTo(id, amount));
+                    accountList.add(user.accountList().get(i));
+                }
+                if(user.accountList().get(i).id() == targetId){
+                    index = i;
+                    accountList.add(user.accountList().get(i));
+                    if (accountList.get(0).userId() == accountList.get(1).userId()){
+                        user.accountList().set(index, accountService.transferFrom(targetId, amount));
+                    }
+                    if (accountList.get(0).userId() != accountList.get(1).userId()){
+                        user.accountList().set(index, accountService.transferFrom(targetId, amount - commission));
+                    }
+
+                }
+            }
+        }
+    }
+
+    public void example() {
+        for (Map.Entry<Integer, User> entry : userMap.entrySet()) {
+            accountService.example();
+        }
+    }
+
+
 
     public int getNextUserId() {
         return nextUserId;

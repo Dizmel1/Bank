@@ -11,7 +11,6 @@ import java.io.InputStreamReader;
 public class OperationsConsoleListener {
     private final UserService userService;
     BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-    String answer;
 
     @Autowired
     public OperationsConsoleListener(UserService userService) throws IOException {
@@ -55,8 +54,30 @@ public class OperationsConsoleListener {
                 userService.deposit(id, deposit);
 
             }
-            else if (answer.equalsIgnoreCase("exception")) {
-                userService.exception();
+            else if (answer.equalsIgnoreCase("-ACCOUNT_WITHDRAW")) {
+                System.out.println("Enter account ID:");
+                int id = Integer.parseInt(reader.readLine());
+                System.out.println("Enter amount to withdraw:");
+                int withdraw = Integer.parseInt(reader.readLine());
+                userService.withdraw(id, withdraw);
+            }
+            else if (answer.equalsIgnoreCase("-ACCOUNT_CLOSE")) {
+                System.out.println("Enter account ID to close:");
+                int id = Integer.parseInt(reader.readLine());
+                System.out.println("Account with ID" + id + " closed.");
+                userService.accountClose(id);
+            } else if (answer.equalsIgnoreCase("-ACCOUNT_TRANSFER")) {
+                System.out.println("Enter sourse account ID:");
+                int id = Integer.parseInt(reader.readLine());
+                System.out.println("Enter target account ID:");
+                int targetId = Integer.parseInt(reader.readLine());
+                System.out.println("Enter amount to transfer:");
+                int amount = Integer.parseInt(reader.readLine());
+                System.out.println("Amount " + amount + "transferred from account with ID" + id + " to account with ID" + targetId);
+                userService.accountTransfer(id, targetId, amount);
+            }
+            else if (answer.equalsIgnoreCase("example")) {
+                userService.example();
             }
         }
     }
