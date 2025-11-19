@@ -12,6 +12,7 @@ import java.util.Map;
 public class UserService {
     private final AccountService accountService;
     private final Map<Integer, User> userMap = new HashMap<>();
+    private final List<String> logins = new ArrayList<>();
     private int nextUserId = 1;
     @Value("${account.transfer-commission}")
     private int commission;
@@ -24,9 +25,14 @@ public class UserService {
         List<Account> accountList = new ArrayList<>();
         int id = nextUserId;
         nextUserId++;
-        accountList.add(accountService.createFirstAccount(id));
-        User user = new User(id, login, accountList);
-        userMap.put(id, user);
+        boolean hasLogin = logins.contains(login);
+        if (!hasLogin) {
+            accountList.add(accountService.createFirstAccount(id));
+            User user = new User(id, login, accountList);
+            userMap.put(id, user);
+            logins.add(login);
+        }
+        else System.out.println("Login already exists");
     }
 
     public void newAccount(int id) {
@@ -78,16 +84,20 @@ public class UserService {
         int index;
         for (Map.Entry<Integer, User> entry : userMap.entrySet()) {
             User user = entry.getValue();
-            for (int i = 0; i < user.accountList().size(); i++) {
-                if (user.accountList().get(i).id() == id) {
-                    if (user.accountList().get(i).userId() == user.id()) {
-                        Account account = user.accountList().getFirst();
-                        user.accountList().set(0, new Account(account.id(), account.userId(), account.moneyAmount() + accountService.closeAccount(id)));
-                        index = i;
-                        user.accountList().remove(index);
+            if (user.accountList().size() > 1) {
+                for (int i = 0; i < user.accountList().size(); i++) {
+                    if (user.accountList().get(i).id() == id) {
+                        if (user.accountList().get(i).userId() == user.id()) {
+                            Account account = user.accountList().getFirst();
+                            user.accountList().set(0, new Account(account.id(), account.userId(), account.moneyAmount() + accountService.closeAccount(id)));
+                            index = i;
+                            user.accountList().remove(index);
+                        }
                     }
                 }
+                System.out.println("Account with ID " + id + " closed.");
             }
+            else System.out.println("The user has only one account, you cannot close it.");
         }
     }
 
@@ -97,33 +107,28 @@ public class UserService {
         for (Map.Entry<Integer, User> entry : userMap.entrySet()) {
             User user = entry.getValue();
             for (int i = 0; i < user.accountList().size(); i++) {
-                if (user.accountList().get(i).id() == id) {
-                    index = i;
-                    user.accountList().set(index, accountService.transferTo(id, amount));
-                    accountList.add(user.accountList().get(i));
-                }
-                if(user.accountList().get(i).id() == targetId){
-                    index = i;
-                    accountList.add(user.accountList().get(i));
-                    if (accountList.get(0).userId() == accountList.get(1).userId()){
-                        user.accountList().set(index, accountService.transferFrom(targetId, amount));
+                if (user.accountList().get(i).moneyAmount() >= amount) {
+                    if (user.accountList().get(i).id() == id) {
+                        index = i;
+                        user.accountList().set(index, accountService.transferTo(id, amount));
+                        accountList.add(user.accountList().get(i));
                     }
-                    if (accountList.get(0).userId() != accountList.get(1).userId()){
-                        user.accountList().set(index, accountService.transferFrom(targetId, amount - commission));
+                    if(user.accountList().get(i).id() == targetId){
+                        index = i;
+                        accountList.add(user.accountList().get(i));
+                        if (accountList.get(0).userId() == accountList.get(1).userId()){
+                            user.accountList().set(index, accountService.transferFrom(targetId, amount));
+                        }
+                        if (accountList.get(0).userId() != accountList.get(1).userId()){
+                            user.accountList().set(index, accountService.transferFrom(targetId, amount - commission));
+                        }
                     }
-
+                    System.out.println("Amount " + amount + " transferred from account with ID " + id + " to account with ID " + targetId);
                 }
+                else System.out.println("The user has: " + user.accountList().get(i).moneyAmount() + " you cannot transfer.");
             }
         }
     }
-
-    public void example() {
-        for (Map.Entry<Integer, User> entry : userMap.entrySet()) {
-            accountService.example();
-        }
-    }
-
-
 
     public int getNextUserId() {
         return nextUserId;

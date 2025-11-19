@@ -30,10 +30,7 @@ public class OperationsConsoleListener {
                     -USER_CREATE\s
                     """);
             String answer = reader.readLine();
-            if (answer.equals("exit")) {
-                break;
-            }
-            else if (answer.equalsIgnoreCase("-USER_CREATE")) {
+            if (answer.equalsIgnoreCase("-USER_CREATE")) {
                 System.out.println("Enter login for new user:");
                 answer = reader.readLine();
                 userService.createUser(answer);
@@ -64,20 +61,15 @@ public class OperationsConsoleListener {
             else if (answer.equalsIgnoreCase("-ACCOUNT_CLOSE")) {
                 System.out.println("Enter account ID to close:");
                 int id = Integer.parseInt(reader.readLine());
-                System.out.println("Account with ID" + id + " closed.");
                 userService.accountClose(id);
             } else if (answer.equalsIgnoreCase("-ACCOUNT_TRANSFER")) {
-                System.out.println("Enter sourse account ID:");
+                System.out.println("Enter source account ID:");
                 int id = Integer.parseInt(reader.readLine());
                 System.out.println("Enter target account ID:");
                 int targetId = Integer.parseInt(reader.readLine());
                 System.out.println("Enter amount to transfer:");
                 int amount = Integer.parseInt(reader.readLine());
-                System.out.println("Amount " + amount + "transferred from account with ID" + id + " to account with ID" + targetId);
                 userService.accountTransfer(id, targetId, amount);
-            }
-            else if (answer.equalsIgnoreCase("example")) {
-                userService.example();
             }
         }
     }

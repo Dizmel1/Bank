@@ -31,8 +31,14 @@ public class AccountService {
         Account newAccount = null;
         for (Account account : accounts) {
             if (account.id() == id) {
-                newAccount = new Account(account.id(), account.userId(), account.moneyAmount() + deposit);
-                accounts.set(accounts.indexOf(account), newAccount);
+                if (deposit > 0) {
+                    newAccount = new Account(account.id(), account.userId(), account.moneyAmount() + deposit);
+                    accounts.set(accounts.indexOf(account), newAccount);
+                }
+                else{
+                    newAccount = new Account(account.id(), account.userId(), account.moneyAmount());
+                    System.out.println("Deposit amount must be greater than zero");
+                }
             }
         }
         return newAccount;
@@ -41,9 +47,15 @@ public class AccountService {
     public Account withdrawAccount(int id, int withdraw) {
         Account newAccount = null;
         for (Account account : accounts) {
-            if (account.id() == id) {
-                newAccount = new Account(account.id(), account.userId(), account.moneyAmount() - withdraw);
-                accounts.set(accounts.indexOf(account), newAccount);
+            if (account.moneyAmount() >= withdraw) {
+                if (account.id() == id) {
+                    newAccount = new Account(account.id(), account.userId(), account.moneyAmount() - withdraw);
+                    accounts.set(accounts.indexOf(account), newAccount);
+                }
+            }
+            else{
+                newAccount = new Account(account.id(), account.userId(), account.moneyAmount());
+                System.out.println("Withdraw amount must not be greater than amount on the account");
             }
         }
         return newAccount;
@@ -79,15 +91,6 @@ public class AccountService {
         }
         return newAccount;
     }
-
-    public void example(){
-        for (Account account : accounts) {
-            System.out.println(account);
-            System.out.println(accounts.size());
-        }
-    }
-
-
 
     public int getNextAccountId() {
         return nextAccountId;
